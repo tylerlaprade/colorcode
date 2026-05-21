@@ -34,17 +34,21 @@ over the original.
 
 ## Install
 
-Build the binary:
+Install with cargo. This puts `colorcode` on your `PATH` at `~/.cargo/bin/colorcode`:
 
 ```sh
-cargo build --release
+cargo install --path .
 ```
 
-Use the resulting binary:
+Verify:
 
 ```sh
-./target/release/colorcode --help
+colorcode --help
 ```
+
+Agents need to invoke `colorcode wrap <color> -- <cmd>` from inside the tracked
+repo, so the binary needs to be on `PATH` — running it from `./target/release/`
+won't work outside the colorcode source tree.
 
 ## Commands
 
