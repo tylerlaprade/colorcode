@@ -15,6 +15,7 @@ use std::os::unix::fs::{PermissionsExt, symlink};
 use std::os::unix::process::ExitStatusExt;
 
 const C_SOURCE: &str = include_str!("libcolorcode.c");
+const SHELL_INIT: &str = include_str!("shell_init.sh");
 
 type AnyError = Box<dyn Error>;
 type AnyResult<T> = Result<T, AnyError>;
@@ -95,6 +96,11 @@ fn run() -> AnyResult<i32> {
             cmd_reset(args.get(1).map(color_os_arg).transpose()?)?;
             Ok(0)
         }
+        "shell-init" => {
+            ensure_arg_count(command, &args, 1)?;
+            print!("{SHELL_INIT}");
+            Ok(0)
+        }
         "-h" | "--help" | "help" => {
             print_help();
             Ok(0)
@@ -114,6 +120,7 @@ fn print_help() {
   colorcode patch <color>
   colorcode commit <color> -m <message>
   colorcode reset [color]
+  colorcode shell-init
 
 macOS note:
   System Integrity Protection strips DYLD_INSERT_LIBRARIES from protected

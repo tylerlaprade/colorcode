@@ -72,7 +72,13 @@ colorcode diff <color>
 colorcode patch <color>
 colorcode commit <color> -m <message>
 colorcode reset [color]
+colorcode shell-init
 ```
+
+`shell-init` prints the contents of `src/shell_init.sh`, which is embedded into
+the binary with `include_str!`. Users source it from their shell rc file to get
+auto-wrapping `claude` and `codex` functions. Keep the script portable across
+bash and zsh.
 
 Keep generated patches compatible with `git apply` first. The fallback path is
 `patch -p0 --fuzz=3`.

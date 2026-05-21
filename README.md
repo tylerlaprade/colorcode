@@ -61,94 +61,82 @@ colorcode diff <color>
 colorcode patch <color>
 colorcode commit <color> -m "message"
 colorcode reset [color]
+colorcode shell-init
 ```
 
-## Typical Workflow
+## Recommended Setup
 
-From the git repository you want to track:
+Add one line to `~/.zshrc` (or `~/.bashrc`):
 
 ```sh
-colorcode init
-eval "$(colorcode env blue)"
+eval "$(colorcode shell-init)"
 ```
 
-Run tracked commands normally in that shell. For one command only, use:
+That defines shell functions `claude` and `codex` that:
+
+1. Detect whether you're inside a git repo. If not, run the agent unwrapped.
+2. Run `colorcode init` for that repo if it isn't already initialized.
+3. Launch the agent through `colorcode wrap` with a unique color per shell
+   process (`claude-<pid>-<unix-timestamp>`, similarly for codex).
+
+After sourcing once, you launch agents the same way you always have:
+
+```sh
+claude
+codex
+```
+
+Every parallel tab gets its own color automatically. Inspect with
+`colorcode status`, commit a color's hunks with `colorcode commit <color> -m ...`.
+
+To use a meaningful color suffix instead of the auto-generated one, set
+`COLORCODE_NAME` before launching:
+
+```sh
+COLORCODE_NAME=ui-tests claude
+# color becomes claude-ui-tests
+```
+
+## Manual Use
+
+If you'd rather not source `shell-init`, the same thing by hand:
+
+```sh
+colorcode init                       # once per repo
+eval "$(colorcode env blue)"         # taint this shell with color "blue"
+claude                               # inherits the env, gets tracked
+```
+
+Or wrap a single command without touching the shell:
 
 ```sh
 colorcode wrap blue -- cargo fmt
 ```
 
-Inspect tracked work:
+Inspect, commit, reset:
 
 ```sh
 colorcode status
 colorcode patch blue
-```
-
-Commit only one color's hunks:
-
-```sh
 colorcode commit blue -m "message"
+colorcode reset blue                 # forget one color
+colorcode reset                      # forget all
 ```
 
-Clear tracking data:
+## Capture Limits
 
-```sh
-colorcode reset blue
-colorcode reset
-```
+The C library intercepts file syscalls in any process whose env carries
+`DYLD_INSERT_LIBRARIES` / `LD_PRELOAD`. Two things bypass it on macOS:
 
-## Live Claude and Codex Sessions
+- **SIP** strips those env vars from protected binaries such as `/bin/sed`,
+  `/bin/zsh`, and `/usr/bin/env`. Anything an agent shells out through one of
+  those is untracked. Homebrew tools, node, python, and user-built binaries are
+  unaffected.
+- **Native edit tools** in Claude and Codex apply patches through paths that
+  don't go through interposed file ops.
 
-Run `colorcode init` once in the git repository you want to track:
-
-```sh
-colorcode init
-```
-
-For live Claude or Codex sessions, the reliable macOS pattern is to make the
-agent run file-changing commands through `colorcode wrap`:
-
-```sh
-colorcode wrap claude-ui -- ./your-writing-command
-```
-
-```sh
-colorcode wrap codex-tests -- ./your-writing-command
-```
-
-For example, a live prompt can tell the agent:
-
-```text
-Run this exact command once: colorcode wrap codex-tests -- cargo fmt
-```
-
-or:
-
-```text
-Run this exact command once using your shell tool:
-colorcode wrap claude-ui -- ./scripts/update-fixture
-```
-
-Launching the root agent with `colorcode wrap claude -- claude`,
-`colorcode wrap codex -- codex`, or `eval "$(colorcode env <color>)"` can track
-non-SIP child processes that inherit the injection environment. It is not enough
-for every live edit path on macOS: Claude and Codex native edit/apply-patch
-paths may bypass this C interposition layer, and their shell tools can route
-through SIP-protected `/bin/zsh`, which strips `DYLD_INSERT_LIBRARIES`.
-
-If attribution matters for a live session, instruct the agent to avoid native
-file-edit tools for that change and to run the writing command through
-`colorcode wrap <color> -- ...` instead. Then inspect and commit normally:
-
-```sh
-colorcode status
-colorcode patch codex-tests
-colorcode commit codex-tests -m "codex tests"
-```
-
-Use unique colors for parallel tabs if you want separate attribution, such as
-`claude-ui`, `claude-tests`, `codex-fix`, and `codex-review`.
+If attribution matters for a specific change, tell the agent to run the writing
+command through `colorcode wrap <color> -- ...` explicitly.
 
 ## Initialization
 
