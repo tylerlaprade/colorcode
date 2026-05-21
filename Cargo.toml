@@ -1,0 +1,17 @@
+[package]
+name = "colorcode"
+version = "0.1.0"
+edition = "2024"
+authors = ["Tyler Laprade <tyler@tylerlaprade.com>"]
+description = "Attribute git worktree changes to individual agents when multiple processes edit the same repository in parallel."
+license = "GPL-3.0-only"
+readme = "README.md"
+repository = "https://github.com/tylerlaprade/colorcode"
+homepage = "https://github.com/tylerlaprade/colorcode"
+keywords = ["git", "claude", "codex", "diff", "interposition"]
+categories = ["command-line-utilities", "development-tools"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
