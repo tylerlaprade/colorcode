@@ -122,10 +122,8 @@ fn print_help() {
   colorcode reset [color]
   colorcode shell-init
 
-macOS note:
-  System Integrity Protection strips DYLD_INSERT_LIBRARIES from protected
-  system binaries such as /bin/sed and /usr/bin/env. Homebrew tools, node,
-  python, and user-built binaries are unaffected."
+Linux only. macOS is unsupported because Apple's hardened runtime strips
+DYLD_INSERT_LIBRARIES from signed agent binaries (Claude Code, Codex)."
     );
 }
 

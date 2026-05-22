@@ -1,5 +1,13 @@
 # Agent Notes
 
+**Linux only.** macOS code paths remain in `src/libcolorcode.c` and the
+Rust CLI for historical reference, but the tool is known not to work on
+modern macOS: Anthropic's and OpenAI's agent binaries ship with the
+hardened runtime flag, which causes the kernel to strip
+`DYLD_INSERT_LIBRARIES` at exec time, so the dylib is never loaded and
+nothing is captured. CI only runs on Linux. Do not invest in macOS
+maintenance unless that landscape changes.
+
 ## Project Purpose
 
 `colorcode` attributes file changes to individual agents or processes at hunk

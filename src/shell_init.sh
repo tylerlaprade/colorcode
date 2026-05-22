@@ -6,12 +6,7 @@ _colorcode_run() {
         command "$cmd" "$@"
         return
     fi
-    local lib_name
-    case "$(uname -s)" in
-        Darwin) lib_name=libcolorcode.dylib ;;
-        *) lib_name=libcolorcode.so ;;
-    esac
-    if [ ! -f "$repo/.colorcode/$lib_name" ]; then
+    if [ ! -f "$repo/.colorcode/libcolorcode.so" ]; then
         (cd "$repo" && command colorcode init >/dev/null 2>&1) || {
             command "$cmd" "$@"
             return
