@@ -8,6 +8,9 @@ hardened runtime flag, which causes the kernel to strip
 nothing is captured. CI only runs on Linux. Do not invest in macOS
 maintenance unless that landscape changes.
 
+Work in the shared tree at hunk level. Do not redirect the task to another
+session or propose worktrees as a replacement workflow.
+
 ## Project Purpose
 
 `colorcode` attributes file changes to individual agents or processes at hunk
